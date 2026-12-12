@@ -76,7 +76,7 @@ export const GlobalSearchModal = ({ isOpen, onClose, onOpenExtract }) => {
               placeholder="Search memories, people, gifts, or dates... (Type 'Rahul', 'Birthday', 'Japan')"
               className="w-full bg-transparent border-none outline-none text-slate-900 dark:text-white placeholder:text-slate-400 text-base"
             />
-            <button onClick={onClose} className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+            <button onClick={onClose} aria-label="Close search" className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
               <X className="w-5 h-5" />
             </button>
           </div>
