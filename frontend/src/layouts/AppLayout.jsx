@@ -288,6 +288,7 @@ export const AppLayout = () => {
                 </div>
                 <button
                   onClick={() => setIsMobileMenuOpen(false)}
+                  aria-label="Close mobile menu"
                   className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-dark-800 min-w-[36px] min-h-[36px] flex items-center justify-center"
                 >
                   <X className="w-5 h-5" />
