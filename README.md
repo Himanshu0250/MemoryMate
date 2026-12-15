@@ -70,7 +70,6 @@ Memories can be viewed, edited, searched and organized.
 
 ##  People Profiles
 
-Create a dedicated profile 
 
 A profile can contain:
 
