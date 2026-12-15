@@ -35,6 +35,7 @@ export const DashboardPage = () => {
 
   const [memoryOfDay, setMemoryOfDay] = useState(null);
   const [recentMemories, setRecentMemories] = useState([]);
+  const [totalMemories, setTotalMemories] = useState(0);
   const [upcomingEvents, setUpcomingEvents] = useState([]);
   const [people, setPeople] = useState([]);
   const [insights, setInsights] = useState(null);
@@ -52,6 +53,7 @@ export const DashboardPage = () => {
       ]);
       setMemoryOfDay(motd);
       setRecentMemories(memRes.items || []);
+      setTotalMemories(memRes.total ?? memRes.items?.length ?? 0);
       setUpcomingEvents((evRes || []).slice(0, 4));
       setPeople(pplRes || []);
       setInsights(insRes);
@@ -129,7 +131,7 @@ export const DashboardPage = () => {
               Total Memories
             </span>
             <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">
-              {recentMemories.length || 0}
+              {totalMemories}
             </p>
           </div>
           <div className="w-10 h-10 rounded-2xl bg-brand-500/10 text-brand-500 flex items-center justify-center">
@@ -398,18 +400,59 @@ export const DashboardPage = () => {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {recentMemories.map((mem) => (
-            <MemoryCard
-              key={mem.id}
-              memory={mem}
-              onToggleFavorite={async (id) => {
-                await memoryService.toggleFavorite(id);
-                fetchDashboardData();
-              }}
-            />
-          ))}
-        </div>
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" aria-label="Loading recent memories">
+            {[1, 2, 3].map((item) => (
+              <div
+                key={item}
+                className="glass-card rounded-2xl p-5 space-y-4 animate-pulse"
+              >
+                <div className="flex justify-between">
+                  <div className="h-5 w-24 rounded-lg bg-slate-200 dark:bg-slate-700" />
+                  <div className="h-5 w-12 rounded-lg bg-slate-200 dark:bg-slate-700" />
+                </div>
+                <div className="h-5 w-3/4 rounded-lg bg-slate-200 dark:bg-slate-700" />
+                <div className="h-16 rounded-lg bg-slate-200 dark:bg-slate-700" />
+                <div className="h-4 w-1/2 rounded-lg bg-slate-200 dark:bg-slate-700" />
+              </div>
+            ))}
+          </div>
+        ) : recentMemories.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {recentMemories.map((mem) => (
+              <MemoryCard
+                key={mem.id}
+                memory={mem}
+                onToggleFavorite={async (id) => {
+                  await memoryService.toggleFavorite(id);
+                  fetchDashboardData();
+                }}
+              />
+            ))}
+          </div>
+        ) : (
+          <Card className="p-8 sm:p-12 text-center space-y-3">
+            <div className="mx-auto w-12 h-12 rounded-2xl bg-brand-500/10 text-brand-500 flex items-center justify-center">
+              <BookMarked className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              Your memory vault is waiting
+            </h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+              Capture your first special moment and it will appear here.
+            </p>
+            <div className="pt-2">
+              <Button
+                size="sm"
+                variant="glow"
+                onClick={() => outletCtx?.openExtractModal?.()}
+                icon={Plus}
+              >
+                Create a Memory
+              </Button>
+            </div>
+          </Card>
+        )}
       </div>
     </div>
   );

@@ -11,7 +11,7 @@ export const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, register } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -36,7 +36,6 @@ export const LoginPage = () => {
         await login('demo@memorymate.ai', 'demo123456');
       } catch (e) {
         // If demo user doesn't exist, create it
-        const { register } = useAuth();
         await register('Alex Mercer', 'demo@memorymate.ai', 'demo123456');
       }
       navigate('/dashboard');
