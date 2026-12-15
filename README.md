@@ -24,8 +24,6 @@ We remember thousands of small details about the people we care about:
 
 But remembering all of this manually is difficult.
 
-** MemoryMate helps solve this problem by combining personal memory storage with an AI assistant that can understand and retrieve those memories when you need them.**
-
 ---
 
 #  Features
