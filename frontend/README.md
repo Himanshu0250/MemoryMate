@@ -1,16 +1,54 @@
-# React + Vite
+# MemoryMate Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The frontend for MemoryMate, a personal memory management application built with React and Vite.
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19
+- Vite
+- React Router
+- Tailwind CSS
+- Framer Motion
+- Recharts
+- Lucide React
 
-## React Compiler
+## Prerequisites
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Node.js
+- npm
+- A running MemoryMate backend
 
-## Expanding the Oxlint configuration
+## Installation
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Run this command from the `frontend` directory:
+
+    npm install
+
+## Environment Variables
+
+Create a `.env` file in the `frontend` directory:
+
+    VITE_API_BASE_URL=http://localhost:8000/api/v1
+    VITE_GOOGLE_CLIENT_ID=your_google_client_id
+
+`VITE_API_BASE_URL` defaults to `http://localhost:8000/api/v1` when not configured. Set it to your deployed backend API URL for production.
+
+## Development
+
+    npm run dev
+
+## Production Build
+
+    npm run build
+
+## Lint
+
+    npm run lint
+
+## Preview
+
+    npm run preview
+
+## Deployment
+
+Configure `VITE_API_BASE_URL` with your deployed backend API URL before building. Configure `VITE_GOOGLE_CLIENT_ID` if Google Sign-In is enabled.
