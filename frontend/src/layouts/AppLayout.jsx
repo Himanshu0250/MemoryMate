@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Brain,
@@ -34,7 +34,6 @@ export const AppLayout = () => {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
-  const location = useLocation();
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isExtractOpen, setIsExtractOpen] = useState(false);
@@ -110,7 +109,6 @@ export const AppLayout = () => {
         <nav className="flex-1 space-y-1 overflow-y-auto pr-1">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = location.pathname === item.path;
             return (
               <NavLink
                 key={item.path}
@@ -123,14 +121,18 @@ export const AppLayout = () => {
                   }`
                 }
               >
-                <div className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-brand-500' : 'text-slate-400 dark:text-slate-500'}`} />
-                  <span>{item.label}</span>
-                </div>
-                {item.badge && (
-                  <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-brand-500/20 text-brand-600 dark:text-brand-400 uppercase tracking-wider">
-                    {item.badge}
-                  </span>
+                {({ isActive }) => (
+                  <>
+                    <div className="flex items-center gap-3">
+                      <Icon className={`w-4 h-4 ${isActive ? 'text-brand-500' : 'text-slate-400 dark:text-slate-500'}`} />
+                      <span>{item.label}</span>
+                    </div>
+                    {item.badge && (
+                      <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-brand-500/20 text-brand-600 dark:text-brand-400 uppercase tracking-wider">
+                        {item.badge}
+                      </span>
+                    )}
+                  </>
                 )}
               </NavLink>
             );
@@ -238,21 +240,26 @@ export const AppLayout = () => {
             { label: 'Gifts', path: '/giftmate', icon: Gift },
           ].map((item) => {
             const Icon = item.icon;
-            const isActive = location.pathname === item.path;
             return (
               <NavLink
                 key={item.path}
                 to={item.path}
-                className={`flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl transition-all ${
-                  isActive
-                    ? 'text-brand-600 dark:text-brand-400 font-semibold scale-105'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
+                className={({ isActive }) =>
+                  `flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl transition-all ${
+                    isActive
+                      ? 'text-brand-600 dark:text-brand-400 font-semibold scale-105'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                  }`
+                }
               >
-                <div className={`p-1 rounded-lg ${item.isGlow && isActive ? 'bg-brand-500/20 text-brand-500' : ''}`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-                <span className="text-[10px] tracking-tight">{item.label}</span>
+                {({ isActive }) => (
+                  <>
+                    <div className={`p-1 rounded-lg ${item.isGlow && isActive ? 'bg-brand-500/20 text-brand-500' : ''}`}>
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <span className="text-[10px] tracking-tight">{item.label}</span>
+                  </>
+                )}
               </NavLink>
             );
           })}
@@ -311,17 +318,18 @@ export const AppLayout = () => {
               <div className="flex-1 space-y-1 overflow-y-auto pr-1">
                 {navItems.map((item) => {
                   const Icon = item.icon;
-                  const isActive = location.pathname === item.path;
                   return (
                     <NavLink
                       key={item.path}
                       to={item.path}
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium ${
-                        isActive
-                          ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400 font-semibold'
-                          : 'text-slate-600 dark:text-slate-400'
-                      }`}
+                      className={({ isActive }) =>
+                        `flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium ${
+                          isActive
+                            ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400 font-semibold'
+                            : 'text-slate-600 dark:text-slate-400'
+                        }`
+                      }
                     >
                       <div className="flex items-center gap-3">
                         <Icon className="w-4 h-4" />
