@@ -1,5 +1,4 @@
 import logging
-import asyncio
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 from mongomock_motor import AsyncMongoMockClient
 from app.core.config import settings
@@ -20,27 +19,38 @@ async def get_database() -> AsyncIOMotorDatabase:
     return db_manager.db
 
 async def connect_to_mongo():
-    """Connect to MongoDB or fallback to in-memory async mock."""
+    """Connect to MongoDB; allow mock fallback only outside production."""
+    client = None
+
     try:
-        logger.info(f"Connecting to MongoDB at {settings.MONGODB_URL}...")
+        logger.info("Connecting to MongoDB...")
         client = AsyncIOMotorClient(
             settings.MONGODB_URL,
             serverSelectionTimeoutMS=2000,
             connectTimeoutMS=2000
         )
-        # Verify connection
-        await client.admin.command('ping')
+
+        await client.admin.command("ping")
+
         db_manager.client = client
         db_manager.db = client[settings.MONGODB_DB_NAME]
         db_manager.is_mock = False
         logger.info("Successfully connected to live MongoDB!")
-    except Exception as e:
-        logger.warning(f"Live MongoDB not available ({e}). Initializing In-Memory Async Mongo Engine for zero-config offline mode.")
+
+    except Exception as exc:
+        if client is not None:
+            client.close()
+
+        if settings.ENVIRONMENT.lower() == "production":
+            logger.error("MongoDB connection failed in production; startup aborted.")
+            raise RuntimeError("Could not connect to production MongoDB.") from exc
+
+        logger.warning("MongoDB unavailable. Starting in-memory mock database.")
         mock_client = AsyncMongoMockClient()
         db_manager.client = mock_client
         db_manager.db = mock_client[settings.MONGODB_DB_NAME]
         db_manager.is_mock = True
-        logger.info("In-Memory Async Mongo Engine ready.")
+        logger.info("In-memory mock database ready.")
 
     await init_db_indexes(db_manager.db)
 
