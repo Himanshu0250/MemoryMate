@@ -56,8 +56,21 @@ export const AIChatPage = () => {
   const [copiedId, setCopiedId] = useState(null);
 
   // Sidebar / Drawer & Search
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
+  );
   const [searchConvQuery, setSearchConvQuery] = useState('');
+
+  // Keep sidebar visibility in sync with the responsive breakpoint
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 1024px)');
+    const handleBreakpointChange = (event) => setSidebarOpen(event.matches);
+
+    mediaQuery.addEventListener('change', handleBreakpointChange);
+    return () => mediaQuery.removeEventListener('change', handleBreakpointChange);
+  }, []);
+
+
 
   // Modals
   const [saveModalOpen, setSaveModalOpen] = useState(false);
@@ -143,7 +156,7 @@ export const AIChatPage = () => {
       {
         id: 'welcome',
         sender: 'assistant',
-        text: "Hello! I am your **MemoryMate AI Assistant** powered by Gemma.\n\nI can help you remember:\n* 🎁 **Preferences & Interests** (e.g. *'What does Rahul like?'*)\n* 🎂 **Birthdays & Dates** (e.g. *'When is Rahul's birthday?'*)\n* 💡 **Gift Ideas** (e.g. *'What gift should I give Rahul?'*)\n* ✈️ **Travel & Stories** (e.g. *'What did Priya tell me about her trip?'*)\n* 🤝 **Promises & Commitments** (e.g. *'What promises have I made?'*)\n\nAsk me anything from your memory vault!",
+        text: "Welcome to MemoryMate! I'm Gemma, your personal memory assistant. Ask me about the people, moments, preferences, and promises stored in your memory vault. I'll help you reconnect with the details that matter.",
         source_memories: [],
         timestamp: new Date().toISOString()
       }
@@ -539,7 +552,7 @@ export const AIChatPage = () => {
       {/* 1. Sidebar (Desktop) / Drawer (Mobile) */}
       {/* ------------------------------------------------------------- */}
       <AnimatePresence>
-        {(sidebarOpen || window.innerWidth >= 1024) && (
+        {sidebarOpen && (
           <>
             {/* Mobile Backdrop */}
             {sidebarOpen && (
@@ -566,21 +579,23 @@ export const AIChatPage = () => {
               `}
             >
               {/* Sidebar Header */}
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200/70 dark:border-slate-800/70">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-200/70 dark:border-slate-800/70">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
                     <Sparkles className="w-4 h-4" />
                   </div>
                   <div>
-                    <h2 className="text-sm font-bold text-slate-900 dark:text-white">Conversations</h2>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400">History & Vault Sessions</p>
+                    <h2 className="text-sm font-bold text-slate-900 dark:text-white">Your conversations</h2>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400">Your personal chat history</p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1">
                   <button
+                    type="button"
                     onClick={() => setSidebarOpen(false)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 lg:hidden"
+                    aria-label="Close conversations sidebar"
+                    className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-dark-800 transition-colors lg:hidden"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -607,7 +622,8 @@ export const AIChatPage = () => {
                   value={searchConvQuery}
                   onChange={(e) => setSearchConvQuery(e.target.value)}
                   placeholder="Search chats..."
-                  className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-100 dark:bg-dark-800 text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 border border-slate-200/60 dark:border-slate-700/60 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                  aria-label="Search conversations"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-100/80 dark:bg-dark-800/80 text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 border border-slate-200/70 dark:border-slate-700/70 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all"
                 />
               </div>
 
@@ -625,8 +641,17 @@ export const AIChatPage = () => {
                       <div
                         key={conv.id}
                         onClick={() => loadSingleConversation(conv.id)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                            e.preventDefault();
+                            loadSingleConversation(conv.id);
+                          }
+                        }}
+                        aria-current={isActive ? 'true' : undefined}
                         className={`
-                          group relative flex items-center justify-between p-2.5 rounded-2xl cursor-pointer text-left transition-all
+                          group relative flex items-center justify-between p-3 rounded-2xl cursor-pointer text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/60
                           ${
                             isActive
                               ? 'bg-brand-500/10 dark:bg-brand-500/15 border border-brand-500/30 text-brand-700 dark:text-brand-300 shadow-sm'
@@ -651,7 +676,7 @@ export const AIChatPage = () => {
                         </div>
 
                         {/* Action buttons on hover */}
-                        <div className="opacity-0 group-hover:opacity-100 flex items-center gap-1 transition-opacity shrink-0">
+                        <div className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 flex items-center gap-1 transition-opacity shrink-0">
                           <button
                             title="Rename chat"
                             onClick={(e) => handleOpenRename(conv, e)}
@@ -682,12 +707,14 @@ export const AIChatPage = () => {
       {/* ------------------------------------------------------------- */}
       <div className="flex-1 flex flex-col h-full bg-white/70 dark:bg-dark-900/70 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-3 sm:p-5 shadow-xl relative overflow-hidden">
         {/* Chat Top Bar */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-slate-800/80 shrink-0">
+        <div className="flex items-center justify-between gap-2 pb-4 mb-1 border-b border-slate-200/80 dark:border-slate-800/80 shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
             {/* Sidebar toggle */}
             <button
               onClick={() => setSidebarOpen((prev) => !prev)}
-              className="p-2 rounded-xl bg-slate-100 dark:bg-dark-800 hover:bg-slate-200 dark:hover:bg-dark-700 text-slate-600 dark:text-slate-300 transition-colors shrink-0"
+              className="p-2.5 rounded-xl bg-slate-100/80 dark:bg-dark-800 hover:bg-brand-500/10 hover:text-brand-600 dark:hover:text-brand-400 text-slate-600 dark:text-slate-300 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              type="button"
+              aria-label={sidebarOpen ? 'Close sidebar' : 'Open conversations'}
               title={sidebarOpen ? 'Close sidebar' : 'Open conversations'}
             >
               {sidebarOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeft className="w-4 h-4" />}
@@ -708,12 +735,15 @@ export const AIChatPage = () => {
             </div>
 
             <div className="min-w-0">
-              <h1 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tracking-tight truncate flex items-center gap-1.5">
+              <h1 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight truncate flex items-center gap-1.5">
                 {activeTitle}
               </h1>
-              <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
-                <span>Gemma AI · Grounded on personal vault</span>
+              <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 truncate mt-0.5">
+                <span className="relative flex h-2 w-2 shrink-0">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 animate-ping" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                </span>
+                <span>Gemma AI <span className="text-slate-300 dark:text-slate-600">·</span> Personal memory assistant</span>
               </p>
             </div>
           </div>
@@ -724,7 +754,7 @@ export const AIChatPage = () => {
               size="sm"
               onClick={handleCreateNewChat}
               icon={Plus}
-              className="text-xs py-1.5 px-2.5 rounded-xl hidden sm:flex"
+              className="text-xs py-2 px-3 rounded-xl hidden sm:flex"
             >
               New Chat
             </Button>
@@ -733,7 +763,7 @@ export const AIChatPage = () => {
               size="sm"
               onClick={initWelcomeMessage}
               icon={Trash2}
-              className="text-xs py-1.5 px-2.5 rounded-xl text-slate-500 hover:text-rose-500"
+              className="text-xs py-2 px-2.5 rounded-xl text-slate-500 hover:text-rose-500 hover:bg-rose-500/10"
               title="Clear current view"
             >
               <span className="hidden md:inline">Clear</span>
@@ -742,8 +772,52 @@ export const AIChatPage = () => {
         </div>
 
         {/* Messages Scroll Feed */}
-        <div className="flex-1 overflow-y-auto py-4 space-y-4 pr-1 sm:pr-2 scrollbar-thin">
+        <div className="flex-1 overflow-y-auto py-5 sm:py-6 space-y-5 sm:space-y-6 px-1 sm:px-2 scrollbar-thin">
+          {messages.length === 1 && messages[0].id === 'welcome' && (
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="min-h-full flex flex-col items-center justify-center text-center px-3 py-6 sm:px-6"
+            >
+              <div className="w-16 h-16 rounded-3xl bg-gradient-to-tr from-brand-600 via-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-glow shadow-brand-500/30 mb-5">
+                <Sparkles className="w-8 h-8" />
+              </div>
+
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600 dark:text-brand-400 mb-3">
+                Your personal memory assistant
+              </p>
+
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
+                What would you like to remember?
+              </h2>
+
+              <p className="mt-3 max-w-lg text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                I'm Gemma. Ask me about people, special moments, preferences, birthdays, or promises in your MemoryMate vault.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl mt-8">
+                {suggestedQuestions.map((question, index) => (
+                  <button
+                    key={question}
+                    type="button"
+                    onClick={() => handleSend(question)}
+                    className="group text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-white/70 dark:bg-dark-800/60 hover:border-brand-500/50 hover:bg-brand-500/5 dark:hover:bg-brand-500/10 transition-all duration-200"
+                  >
+                    <span className="block text-sm font-medium text-slate-700 dark:text-slate-200 group-hover:text-brand-600 dark:group-hover:text-brand-400">
+                      {question}
+                    </span>
+                    <span className="block text-xs text-slate-400 mt-2">
+                      Try suggestion {index + 1}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          )}
+
           {messages.map((msg) => {
+            if (msg.id === 'welcome') return null;
+
             const isUser = msg.sender === 'user';
             const isSpeaking = speakingMessageId === msg.id;
 
@@ -753,13 +827,13 @@ export const AIChatPage = () => {
                 initial={{ opacity: 0, y: 12, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.25 }}
-                className={`flex gap-2.5 sm:gap-3.5 ${isUser ? 'justify-end' : 'justify-start'}`}
+                className={`flex items-end gap-2.5 sm:gap-3.5 ${isUser ? 'justify-end' : 'justify-start'}`}
               >
                 {/* Assistant Avatar */}
                 {!isUser && (
                   <div className="relative shrink-0 mt-0.5">
                     <div
-                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white shadow-md ${
+                      className={`w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white shadow-md shrink-0 ${
                         loading ? 'ring-2 ring-brand-400/50 shadow-glow-sm' : ''
                       }`}
                     >
@@ -769,12 +843,12 @@ export const AIChatPage = () => {
                 )}
 
                 {/* Message Content Bubble */}
-                <div className={`max-w-[88%] sm:max-w-[78%] space-y-2 ${isUser ? 'text-right' : 'text-left'}`}>
+                <div className={`max-w-[90%] sm:max-w-[80%] lg:max-w-[76%] min-w-0 space-y-2 ${isUser ? 'text-right' : 'text-left'}`}>
                   <div
-                    className={`p-3.5 sm:p-4 rounded-3xl text-xs sm:text-sm leading-relaxed transition-all ${
+                    className={`px-4 py-3.5 sm:px-5 sm:py-4 rounded-3xl text-[13px] sm:text-sm leading-7 transition-all break-words ${
                       isUser
-                        ? 'bg-gradient-to-tr from-brand-600 to-indigo-600 text-white shadow-glow-sm rounded-tr-none'
-                        : 'bg-white/80 dark:bg-dark-800/80 border border-slate-200/90 dark:border-slate-800/90 text-slate-800 dark:text-slate-200 rounded-tl-none shadow-sm'
+                        ? 'bg-gradient-to-br from-brand-600 to-indigo-600 text-white shadow-lg shadow-brand-500/15 rounded-br-md'
+                        : 'bg-white dark:bg-dark-800/90 border border-slate-200/80 dark:border-slate-700/80 text-slate-800 dark:text-slate-200 rounded-bl-md shadow-sm'
                     }`}
                   >
                     {/* User Image Attachment in Message */}
@@ -989,13 +1063,13 @@ export const AIChatPage = () => {
         {/* ------------------------------------------------------------- */}
         {/* 4. Bottom Chat Composer */}
         {/* ------------------------------------------------------------- */}
-        <div className="pt-2 shrink-0">
+        <div className="pt-3 shrink-0">
           {/* Attached Image Preview */}
           {attachedImage && (
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="mb-2 flex items-center gap-2 p-1.5 pl-2.5 bg-slate-100 dark:bg-dark-800 border border-slate-200 dark:border-slate-700 rounded-2xl w-fit"
+              className="mb-3 flex items-center gap-3 p-2 pl-3 bg-white dark:bg-dark-800 border border-slate-200 dark:border-slate-700 rounded-2xl w-fit shadow-sm"
             >
               <img
                 src={attachedImage.previewUrl}
@@ -1016,7 +1090,7 @@ export const AIChatPage = () => {
           )}
 
           {/* Input Box */}
-          <div className="relative flex items-end gap-1.5 sm:gap-2 bg-slate-100/90 dark:bg-dark-800/90 border border-slate-200 dark:border-slate-700/80 rounded-3xl p-1.5 sm:p-2 focus-within:ring-2 focus-within:ring-brand-500/40 focus-within:border-brand-500 transition-all shadow-inner">
+          <div className="relative flex items-end gap-1.5 sm:gap-2 bg-white dark:bg-dark-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-2 focus-within:ring-2 focus-within:ring-brand-500/30 focus-within:border-brand-500 transition-all shadow-md">
             {/* Hidden File Input */}
             <input
               type="file"
@@ -1030,7 +1104,7 @@ export const AIChatPage = () => {
             <button
               type="button"
               onClick={toggleSpeechRecognition}
-              className={`p-2.5 rounded-2xl transition-all ${
+              className={`p-3 rounded-2xl transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
                 isListening
                   ? 'bg-rose-500 text-white animate-pulse shadow-md shadow-rose-500/30 ring-2 ring-rose-300'
                   : 'text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-200/70 dark:hover:bg-dark-700'
@@ -1044,7 +1118,7 @@ export const AIChatPage = () => {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="p-2.5 rounded-2xl text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-200/70 dark:hover:bg-dark-700 transition-colors"
+              className="p-3 rounded-2xl text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-dark-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               title="Attach an image"
             >
               <Paperclip className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -1067,7 +1141,8 @@ export const AIChatPage = () => {
                   ? 'Listening to your voice...'
                   : 'Ask about birthdays, foods, gifts, promises... (Enter to send, Shift+Enter for newline)'
               }
-              className="flex-1 bg-transparent border-0 resize-none py-2 px-2 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none max-h-[140px] leading-relaxed"
+              aria-label="Write a message"
+              className="flex-1 min-w-0 bg-transparent border-0 resize-none py-2.5 px-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none max-h-[140px] leading-relaxed"
             />
 
             {/* Send Button */}
@@ -1076,7 +1151,7 @@ export const AIChatPage = () => {
               onClick={() => handleSend()}
               disabled={(!inputMessage.trim() && !attachedImage) || loading}
               icon={Send}
-              className="rounded-2xl py-2.5 px-3.5 sm:px-5 font-bold shrink-0 min-h-[42px] shadow-md"
+              className="rounded-2xl py-3 px-3.5 sm:px-5 font-bold shrink-0 min-h-[46px] shadow-md"
             >
               <span className="hidden sm:inline">Send</span>
             </Button>
