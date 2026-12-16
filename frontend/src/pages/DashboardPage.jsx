@@ -44,19 +44,28 @@ export const DashboardPage = () => {
 
   const fetchDashboardData = async () => {
     try {
-      const [motd, memRes, evRes, pplRes, insRes] = await Promise.all([
-        memoryService.getMemoryOfTheDay().catch(() => null),
+      const [motd, memRes, evRes, pplRes, insRes] = await Promise.allSettled([
+        memoryService.getMemoryOfTheDay(),
         memoryService.list({ limit: 6 }),
         eventService.list({ upcoming_only: true }),
         personService.list(),
-        aiService.getInsights().catch(() => null)
+        aiService.getInsights()
       ]);
-      setMemoryOfDay(motd);
-      setRecentMemories(memRes.items || []);
-      setTotalMemories(memRes.total ?? memRes.items?.length ?? 0);
-      setUpcomingEvents((evRes || []).slice(0, 4));
-      setPeople(pplRes || []);
-      setInsights(insRes);
+
+      if (motd.status === 'fulfilled') setMemoryOfDay(motd.value);
+      if (memRes.status === 'fulfilled') {
+        setRecentMemories(memRes.value.items || []);
+        setTotalMemories(memRes.value.total ?? memRes.value.items?.length ?? 0);
+      }
+      if (evRes.status === 'fulfilled') setUpcomingEvents((evRes.value || []).slice(0, 4));
+      if (pplRes.status === 'fulfilled') setPeople(pplRes.value || []);
+      if (insRes.status === 'fulfilled') setInsights(insRes.value);
+
+      const failedSections = [motd, memRes, evRes, pplRes, insRes]
+        .filter((result) => result.status === 'rejected');
+      if (failedSections.length) {
+        console.error(`${failedSections.length} dashboard section(s) failed to load.`);
+      }
     } catch (err) {
       console.error('Failed to load dashboard:', err);
     } finally {
@@ -185,7 +194,7 @@ export const DashboardPage = () => {
               Gift Ideas
             </span>
             <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">
-              {insights?.potential_gift_ideas?.length || 4}
+              {insights?.potential_gift_ideas?.length ?? 0}
             </p>
           </div>
           <div className="w-10 h-10 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center">
@@ -353,14 +362,14 @@ export const DashboardPage = () => {
                 Frequently Remembered
               </span>
               <div className="flex flex-wrap gap-1.5">
-                {insights?.frequently_remembered_people?.map((p) => (
+                {insights?.frequently_remembered_people?.length ? insights.frequently_remembered_people.map((p) => (
                   <span
                     key={p.person_name}
                     className="px-2.5 py-1 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400 text-xs font-semibold"
                   >
                     {p.person_name} ({p.count})
                   </span>
-                )) || <span className="text-xs text-slate-400">Add memories to compute metrics</span>}
+                )) : <span className="text-xs text-slate-400">Add memories to compute metrics</span>}
               </div>
             </div>
 
@@ -369,14 +378,14 @@ export const DashboardPage = () => {
                 Top Shared Passions
               </span>
               <div className="flex flex-wrap gap-1.5">
-                {insights?.common_topics?.map((t) => (
+                {insights?.common_topics?.length ? insights.common_topics.map((t) => (
                   <span
                     key={t.topic}
                     className="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold"
                   >
                     #{t.topic}
                   </span>
-                )) || <span className="text-xs text-slate-400">Add tags to discover topics</span>}
+                )) : <span className="text-xs text-slate-400">Add tags to discover topics</span>}
               </div>
             </div>
           </div>
