@@ -190,7 +190,34 @@ export const MemoriesPage = () => {
       </div>
 
       {/* Memory Items Grid / List */}
-      {memories.length > 0 ? (
+      {loading ? (
+        <div className={viewMode === 'grid'
+          ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+          : "space-y-3"
+        }>
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div
+              key={index}
+              className="glass-card rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 animate-pulse space-y-4"
+            >
+              <div className="flex justify-between">
+                <div className="h-5 w-20 rounded-full bg-slate-200 dark:bg-slate-700" />
+                <div className="h-5 w-16 rounded-full bg-slate-200 dark:bg-slate-700" />
+              </div>
+              <div className="h-5 w-3/4 rounded bg-slate-200 dark:bg-slate-700" />
+              <div className="space-y-2">
+                <div className="h-3 w-full rounded bg-slate-200 dark:bg-slate-700" />
+                <div className="h-3 w-5/6 rounded bg-slate-200 dark:bg-slate-700" />
+                <div className="h-3 w-2/3 rounded bg-slate-200 dark:bg-slate-700" />
+              </div>
+              <div className="pt-3 border-t border-slate-200 dark:border-slate-700 flex justify-between">
+                <div className="h-3 w-24 rounded bg-slate-200 dark:bg-slate-700" />
+                <div className="h-3 w-12 rounded bg-slate-200 dark:bg-slate-700" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : memories.length > 0 ? (
         <div
           className={
             viewMode === 'grid'
